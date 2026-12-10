@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import axios from "axios"
 import { loginRequest, meRequest, registerRequest } from "./authApi"
 import type { LoginInput, RegisterInput, User } from "./types"
+import { toUser } from "./types"
 
 type AuthState = {
   user: User | null
@@ -63,7 +64,7 @@ export const authSlice = createSlice({
         })
         .addCase(thunk.fulfilled, (s, a) => {
           s.status = "idle"
-          s.user = a.payload.user
+          s.user = toUser(a.payload.user)
           s.token = a.payload.token
           localStorage.setItem("token", a.payload.token)
         })
@@ -73,7 +74,7 @@ export const authSlice = createSlice({
         });
     }
     builder
-      .addCase(fetchMe.fulfilled, (s, a) => { s.user = a.payload; s.initialized = true })
+      .addCase(fetchMe.fulfilled, (s, a) => { s.user = toUser(a.payload); s.initialized = true })
       .addCase(fetchMe.rejected, (s) => {
         s.user = null; 
         s.token = null; 

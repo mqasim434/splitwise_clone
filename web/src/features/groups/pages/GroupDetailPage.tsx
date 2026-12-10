@@ -66,7 +66,11 @@ const GroupDetailPage = () => {
 
     if (!currentGroup) return null;
 
-    const isCreator = currentGroup.createdBy._id === user?._id
+    const creatorId =
+        typeof currentGroup.createdBy === "string"
+            ? currentGroup.createdBy
+            : currentGroup.createdBy?._id
+    const isCreator = Boolean(user?._id && creatorId === user._id)
 
     return (
         <div className="mx-auto max-w-6xl p-5 lg:p-8">

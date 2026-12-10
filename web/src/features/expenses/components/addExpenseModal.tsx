@@ -71,38 +71,29 @@ const AddExpenseModal = ({ group, isOpen, onClose }: AddExpenseModalProps) => {
         // Only members who got a value above 0
         const filled = Object.entries(values).filter(([, v]) => Number(v) > 0);
 
-        let body: ExpenseInput;
-
-        // TODO:
-        // 1. Build the body from splitType:
-        //    equal      -> participants: selected
-        //    exact      -> splits: [{ user, amount }] for values > 0
-        //    percentage -> splits: [{ user, percentage }] for values > 0
+        let body: ExpenseInput
 
         switch (splitType) {
             case "equal":
                 body = { ...base, splitType: "equal", participants: selected }
                 break
-                break;
             case "exact":
                 body = {
                     ...base,
                     splitType: "exact",
                     splits: filled.map(([user, v]) => ({ user, amount: Number(v) })),
                 }
-                break;
+                break
             case "percentage":
                 body = {
                     ...base,
                     splitType: "percentage",
                     splits: filled.map(([user, v]) => ({ user, percentage: Number(v) })),
                 }
-                break;
+                break
         }
 
-        // 2. dispatch(createExpense({ ...body, groupId: group._id }))
         const result = await dispatch(createExpense(body))
-        // 3. On createExpense.fulfilled: reset the fields and call onClose()
         if (createExpense.fulfilled.match(result)) {
             setDescription("")
             setAmount("")
