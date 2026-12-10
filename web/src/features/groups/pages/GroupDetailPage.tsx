@@ -4,6 +4,7 @@ import { ChevronLeft, Plus, Receipt, Users, UserPlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { fetchGroupDetails, addMembers } from "../groupSlice";
 import AddExpenseModal from "../../expenses/components/addExpenseModal";
+import BalancesTab from "../components/BalancesTab";
 
 type Tab = "expenses" | "balances" | "activity"
 
@@ -29,7 +30,7 @@ const GroupDetailPage = () => {
     const user = useAppSelector((s) => s.auth.user)
     const addMemberStatus = useAppSelector((s) => s.groups.addMemberStatus);
 
-    const handleAddMember = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleAddMember = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (!currentGroup || !memberEmail.trim()) return
         const result = await dispatch(addMembers({ groupId: currentGroup._id, emails: [memberEmail.trim()] }))
@@ -169,7 +170,11 @@ const GroupDetailPage = () => {
                             </div>
                         ))}
 
-                    {activeTab !== "expenses" && (
+                    {activeTab === "balances" && (
+                        <BalancesTab groupId={currentGroup._id} />
+                    )}
+
+                    {activeTab === "activity" && (
                         <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500 shadow-sm">
                             Coming soon
                         </div>

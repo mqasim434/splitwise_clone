@@ -1,4 +1,4 @@
-import type { Group, GroupInput } from "./types";
+import type { BalancesResponse, Group, GroupInput, SettlementInput } from "./types";
 import { api } from "../../api/client";
 import type { Expense } from "../expenses/types";
 
@@ -16,3 +16,12 @@ export const fetchGroupExpensesRequest = (groupId: string) =>
 
 export const addMembersRequest = (groupId: string, emails: string[]) =>
   api.post<{ group: Group }>(`/groups/${groupId}/members`, { emails }).then((r) => r.data.group)
+
+export const fetchGroupBalancesRequest = (groupId: string) =>
+  api.get<BalancesResponse>(`/groups/${groupId}/balances`).then((r) => ({
+    balances: r.data.balances,
+    simplified: r.data.simplified,
+  }))
+
+export const createSettlementRequest = (data: SettlementInput) =>
+  api.post("/settlement", data).then((r) => r.data)
