@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { ChevronLeft, Plus, Receipt, Users } from "lucide-react";
+import { ChevronLeft, Plus, Receipt, Users, UserPlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { fetchGroupDetails } from "../groupSlice";
+import { fetchGroupDetails, addMembers } from "../groupSlice";
 import AddExpenseModal from "../../expenses/components/addExpenseModal";
 
 type Tab = "expenses" | "balances" | "activity"
@@ -23,7 +23,18 @@ const GroupDetailPage = () => {
     const dispatch = useAppDispatch();
     const { currentGroup, currentExpenses, detailStatus, error } = useAppSelector((s) => s.groups);
     const [activeTab, setActiveTab] = useState<Tab>("expenses");
-    const [isExpenseOpen, setIsExpenseOpen] = useState(false)
+    const [isExpenseOpen, setIsExpenseOpen] = useState(false);
+
+    const [memberEmail, setMemberEmail] = useState("")
+    const user = useAppSelector((s) => s.auth.user)
+    const addMemberStatus = useAppSelector((s) => s.groups.addMemberStatus);
+
+    const handleAddMember = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        if (!currentGroup || !memberEmail.trim()) return
+        const result = await dispatch(addMembers({ groupId: currentGroup._id, emails: [memberEmail.trim()] }))
+        if (addMembers.fulfilled.match(result)) setMemberEmail("")
+    }
 
     useEffect(() => {
         if (id) dispatch(fetchGroupDetails(id))
@@ -41,7 +52,7 @@ const GroupDetailPage = () => {
     // Error
     if (detailStatus === "failed") {
         return (
-            <div className="mx-auto max-w-5xl p-5 lg:p-8">
+            <div className="mx-auto max-w-6xl p-5 lg:p-8">
                 <div className="rounded-2xl bg-rose-50 p-6 text-rose-600">
                     <p className="font-semibold">Could not load this group</p>
                     <p className="mt-1 text-sm">{error}</p>
@@ -53,10 +64,12 @@ const GroupDetailPage = () => {
         )
     }
 
-    if (!currentGroup) return null
+    if (!currentGroup) return null;
+
+    const isCreator = currentGroup.createdBy._id === user?._id
 
     return (
-        <div className="mx-auto max-w-5xl p-5 lg:p-8">
+        <div className="mx-auto max-w-6xl p-5 lg:p-8">
             {/* Back link */}
             <Link
                 to="/groups"
@@ -107,8 +120,8 @@ const GroupDetailPage = () => {
                                 type="button"
                                 onClick={() => setActiveTab(tab.key)}
                                 className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${activeTab === tab.key
-                                        ? "bg-white text-indigo-600 shadow-sm"
-                                        : "text-slate-500 hover:text-slate-700"
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-slate-500 hover:text-slate-700"
                                     }`}
                             >
                                 {tab.label}
@@ -164,6 +177,8 @@ const GroupDetailPage = () => {
                     <h2 className="mb-3 font-semibold">
                         Members <span className="text-slate-400">({currentGroup.members.length})</span>
                     </h2>
+
+                    {/* 1. The member list: one row per member */}
                     <div className="flex flex-col gap-3">
                         {currentGroup.members.map((member) => (
                             <div key={member._id} className="flex items-center gap-3">
@@ -177,6 +192,35 @@ const GroupDetailPage = () => {
                             </div>
                         ))}
                     </div>
+
+                    {/* 2. The form: once, after the list */}
+                    {isCreator && (
+                        <form onSubmit={handleAddMember} className="mt-4 border-t border-slate-100 pt-4">
+                            <label className="mb-1.5 block text-xs font-semibold text-slate-600">Add a member</label>
+                            <div className="flex gap-2">
+                                <input
+                                    type="email"
+                                    required
+                                    placeholder="friend@example.com"
+                                    value={memberEmail}
+                                    onChange={(e) => setMemberEmail(e.target.value)}
+                                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={addMemberStatus === "loading" || !memberEmail.trim()}
+                                    aria-label="Add member"
+                                    className="flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                                >
+                                    <UserPlus className="size-4" />
+                                    Add
+                                </button>
+                            </div>
+                            {addMemberStatus === "failed" && error && (
+                                <p className="mt-2 text-xs text-rose-500">{error}</p>
+                            )}
+                        </form>
+                    )}
                 </div>
             </div>
             {isExpenseOpen && (

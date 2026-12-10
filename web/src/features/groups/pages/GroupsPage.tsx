@@ -36,7 +36,7 @@ const GroupsPage = () => {
     }
 
     return (
-        <div className="mx-auto max-w-5xl p-5 lg:p-8">
+        <div className="mx-auto max-w-6xl p-5 lg:p-8">
             {/* Header */}
             <div className="mb-6 flex items-center justify-between gap-4">
                 <div>

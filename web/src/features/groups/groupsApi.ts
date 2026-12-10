@@ -13,3 +13,6 @@ export const fetchGroupByIdRequest = (groupId: string) =>
 
 export const fetchGroupExpensesRequest = (groupId: string) =>
   api.get<{ expenses: Expense[] }>(`/groups/${groupId}/expenses`).then((r) => r.data.expenses);
+
+export const addMembersRequest = (groupId: string, emails: string[]) =>
+  api.post<{ group: Group }>(`/groups/${groupId}/members`, { emails }).then((r) => r.data.group)

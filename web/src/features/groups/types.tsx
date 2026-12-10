@@ -6,7 +6,7 @@ export type Group = {
   _id: string
   name: string
   members: Member[]        // CHECK: string[] if the backend doesn't populate members
-  createdBy: string        // CHECK: may be a Member object if populated
+  createdBy: Member        // CHECK: may be a Member object if populated
   createdAt: string
   updatedAt: string
 }
