@@ -6,6 +6,8 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import AppLayout from "../components/layout/AppLayout";
 import GroupsPage from "../features/groups/pages/GroupsPage";
 import GroupDetailPage from "../features/groups/pages/GroupDetailPage";
+import FriendsPage from "../features/friends/pages/FriendsPage";
+import ActivityPage from "../features/activity/pages/ActivityPage";
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +19,8 @@ export const router = createBrowserRouter([
           { path: "/", element: <DashboardPage /> },
           { path: "/groups", element: <GroupsPage /> },
           { path: "/groups/:id", element: <GroupDetailPage /> },
+          { path: "/friends", element: <FriendsPage /> },
+          { path: "/activity", element: <ActivityPage /> },
         ],
       },
     ],

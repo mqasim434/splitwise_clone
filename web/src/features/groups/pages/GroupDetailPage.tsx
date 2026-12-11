@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { fetchGroupDetails, addMembers } from "../groupSlice";
 import AddExpenseModal from "../../expenses/components/addExpenseModal";
 import BalancesTab from "../components/BalancesTab";
+import ActivityTab from "../components/ActivityTab";
 
 type Tab = "expenses" | "balances" | "activity"
 
@@ -175,9 +176,7 @@ const GroupDetailPage = () => {
                     )}
 
                     {activeTab === "activity" && (
-                        <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500 shadow-sm">
-                            Coming soon
-                        </div>
+                        <ActivityTab groupId={currentGroup._id} />
                     )}
                 </div>
 

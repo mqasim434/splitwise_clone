@@ -36,3 +36,25 @@ export type SettlementInput = {
   to: string
   amount: number
 }
+
+export type ExpenseActivity = {
+  type: "expense"
+  _id: string
+  createdAt: string
+  description: string
+  amount: number
+  splitType: string
+  paidBy: Member
+  splits: { user: Member; amount: number }[]
+}
+
+export type SettlementActivity = {
+  type: "settlement"
+  _id: string
+  createdAt: string
+  amount: number
+  from: Member
+  to: Member
+}
+
+export type ActivityItem = ExpenseActivity | SettlementActivity

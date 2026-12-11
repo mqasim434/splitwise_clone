@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import type { BalanceRow, Group, GroupInput, SettlementInput, SimplifiedTransfer } from "./types";
+import type { ActivityItem, BalanceRow, Group, GroupInput, SettlementInput, SimplifiedTransfer } from "./types";
 import {
     createGroupRequest,
     fetchGroupsRequest,
@@ -8,6 +8,7 @@ import {
     addMembersRequest,
     fetchGroupBalancesRequest,
     createSettlementRequest,
+    fetchGroupActivityRequest,
 } from "./groupsApi";
 import axios from "axios";
 import type { Expense, ExpenseInput } from "../expenses/types";
@@ -27,6 +28,8 @@ type GroupsState = {
     simplified: SimplifiedTransfer[]
     balancesStatus: "idle" | "loading" | "failed"
     settleStatus: "idle" | "loading" | "failed"
+    activity: ActivityItem[]
+    activityStatus: "idle" | "loading" | "failed"
 }
 
 const initialState: GroupsState = {
@@ -43,6 +46,8 @@ const initialState: GroupsState = {
     simplified: [],
     balancesStatus: "idle",
     settleStatus: "idle",
+    activity: [],
+    activityStatus: "idle",
 }
 
 const errorMessage = (err: unknown) =>
@@ -121,6 +126,17 @@ export const createSettlement = createAsyncThunk(
     }
 )
 
+export const fetchGroupActivity = createAsyncThunk(
+    "groups/fetchActivity",
+    async (groupId: string, { rejectWithValue }) => {
+        try {
+            return await fetchGroupActivityRequest(groupId)
+        } catch (error) {
+            return rejectWithValue(errorMessage(error))
+        }
+    }
+)
+
 export const groupsSlice = createSlice({
     name: "Groups",
     initialState,
@@ -166,6 +182,8 @@ export const groupsSlice = createSlice({
             state.balances = [];
             state.simplified = [];
             state.balancesStatus = "idle";
+            state.activity = [];
+            state.activityStatus = "idle";
         });
         builder.addCase(fetchGroupDetails.fulfilled, (state, action) => {
             state.detailStatus = "idle";
@@ -189,6 +207,8 @@ export const groupsSlice = createSlice({
             state.balances = [];
             state.simplified = [];
             state.balancesStatus = "idle";
+            state.activity = [];
+            state.activityStatus = "idle";
         });
         builder.addCase(createExpense.rejected, (state, action) => {
             state.expenseStatus = "failed";
@@ -233,10 +253,25 @@ export const groupsSlice = createSlice({
         })
         builder.addCase(createSettlement.fulfilled, (state) => {
             state.settleStatus = "idle"
+            state.activity = []
+            state.activityStatus = "idle"
         })
         builder.addCase(createSettlement.rejected, (state, action) => {
             state.settleStatus = "failed"
             state.error = (action.payload as string) ?? "Failed to record settlement"
+        })
+
+        builder.addCase(fetchGroupActivity.pending, (state) => {
+            state.activityStatus = "loading"
+            state.error = null
+        })
+        builder.addCase(fetchGroupActivity.fulfilled, (state, action) => {
+            state.activityStatus = "idle"
+            state.activity = action.payload
+        })
+        builder.addCase(fetchGroupActivity.rejected, (state, action) => {
+            state.activityStatus = "failed"
+            state.error = (action.payload as string) ?? "Failed to load activity"
         })
     }
 });

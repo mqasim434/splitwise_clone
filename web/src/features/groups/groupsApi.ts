@@ -1,4 +1,4 @@
-import type { BalancesResponse, Group, GroupInput, SettlementInput } from "./types";
+import type { ActivityItem, BalancesResponse, Group, GroupInput, SettlementInput } from "./types";
 import { api } from "../../api/client";
 import type { Expense } from "../expenses/types";
 
@@ -25,3 +25,6 @@ export const fetchGroupBalancesRequest = (groupId: string) =>
 
 export const createSettlementRequest = (data: SettlementInput) =>
   api.post("/settlement", data).then((r) => r.data)
+
+export const fetchGroupActivityRequest = (groupId: string) =>
+  api.get<{ activity: ActivityItem[] }>(`/groups/${groupId}/activity`).then((r) => r.data.activity)
