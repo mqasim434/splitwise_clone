@@ -13,7 +13,8 @@ export type AuthUserPayload = {
 }
 
 export type AuthResponse = {
-  token: string
+  /** Present on login; also on register after backend ships JWT on signup */
+  token?: string
   user: AuthUserPayload
 }
 

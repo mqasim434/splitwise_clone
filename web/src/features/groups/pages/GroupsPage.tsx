@@ -58,7 +58,7 @@ const GroupsPage = () => {
                 <div className="flex justify-center py-16">
                     <div className="size-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
                 </div>
-            ) : error && !isModalOpen ? (
+            ) : status === "error" && groups.length === 0 ? (
                 <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-600">
                     {error}
                     <button type="button" onClick={() => dispatch(fetchGroups())} className="ml-2 font-semibold underline">
@@ -144,7 +144,9 @@ const GroupsPage = () => {
                                 icon={Users}
                                 onChange={(e) => setGroupName(e.target.value)}
                             />
-                            {error && <p className="text-sm text-rose-500">{error}</p>}
+                            {createStatus === "failed" && error && (
+                                <p className="text-sm text-rose-500">{error}</p>
+                            )}
                             <div className="flex gap-3">
                                 <button
                                     type="button"

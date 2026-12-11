@@ -2,8 +2,8 @@ import { Users, Plane, House, Mail, Lock } from 'lucide-react'
 import InputField from '../../../components/ui/InputField'
 import { Link, useNavigate } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks'
-import { login } from '../authSlice'
-import { useState } from 'react'
+import { clearError, login } from '../authSlice'
+import { useEffect, useState } from 'react'
 import Button from '../../../components/ui/Button'
 
 const LoginPage = () => {
@@ -13,6 +13,8 @@ const LoginPage = () => {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
     const { status, error } = useAppSelector((s) => s.auth)
+
+    useEffect(() => { dispatch(clearError()) }, [dispatch])
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()

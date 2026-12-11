@@ -141,3 +141,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local planning (not part of the shipped repo)
+SYSTEM_DESIGN_BACKLOG.md

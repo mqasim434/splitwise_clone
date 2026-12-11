@@ -20,7 +20,9 @@ const SignupPage = () => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         const result = await dispatch(register({ name, email, password }))
-        if (register.fulfilled.match(result)) navigate("/")
+        if (!register.fulfilled.match(result)) return
+        // Auto-login when API returns a token; otherwise send them to login
+        navigate(result.payload.token ? "/" : "/login", { replace: true })
     }
 
     return (

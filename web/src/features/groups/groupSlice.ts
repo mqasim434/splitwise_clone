@@ -140,13 +140,7 @@ export const fetchGroupActivity = createAsyncThunk(
 export const groupsSlice = createSlice({
     name: "Groups",
     initialState,
-    reducers: {
-        clearBalances(state) {
-            state.balances = []
-            state.simplified = []
-            state.balancesStatus = "idle"
-        },
-    },
+    reducers: {},
     extraReducers: (builder) => {
         builder.addCase(createGroup.pending, (state) => {
             state.createStatus = "loading";
@@ -276,5 +270,4 @@ export const groupsSlice = createSlice({
     }
 });
 
-export const { clearBalances } = groupsSlice.actions;
 export default groupsSlice.reducer;

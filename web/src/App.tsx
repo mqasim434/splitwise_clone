@@ -8,7 +8,10 @@ export default function App() {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (localStorage.getItem("token")) dispatch(fetchMe())
+    const token = localStorage.getItem("token")
+    if (token && token !== "undefined" && token !== "null") {
+      dispatch(fetchMe())
+    }
   }, [dispatch])
 
   return <RouterProvider router={router} />

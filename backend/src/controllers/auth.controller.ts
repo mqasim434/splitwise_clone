@@ -22,8 +22,15 @@ export const register = async (req: Request, res: Response) => {
             password: hashedPassword
         });
 
+        const token: string = jwt.sign(
+            { userId: newUser._id },
+            process.env.JWT_SECRET!,
+            { expiresIn: "1d" }
+        );
+
         res.status(201).json({
             message: "User created successfully",
+            token,
             user: {
                 id: newUser._id,
                 name: newUser.name,
