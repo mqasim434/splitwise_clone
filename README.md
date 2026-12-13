@@ -227,7 +227,7 @@ A Postman collection is saved in `/backend/postman`.
 ├── deploy/                 compose file, deploy script, nginx config
 ├── .github/workflows/      CI: build and publish the image
 ├── web/                    planned
-└── mobile/                 planned
+└── mobile/                 Flutter client (see mobile/BUILD_ALONG.md)
 ```
 
 ## Progress log
