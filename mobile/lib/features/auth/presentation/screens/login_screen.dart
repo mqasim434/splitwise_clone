@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
+import 'package:splitup_mobile/providers/groups_provider.dart';
 import 'package:splitup_mobile/shared/widgets/auth_field.dart';
 import 'package:splitup_mobile/shared/widgets/auth_hero_header.dart';
 import 'package:splitup_mobile/shared/widgets/gradient_button.dart';
@@ -37,8 +38,11 @@ class _LoginScreenState extends State<LoginScreen> {
       _emailController.text.trim(),
       _passwordController.text,
     );
+    if (!mounted || !ok) return;
+
+    await context.read<GroupsProvider>().fetchGroups();
     if (!mounted) return;
-    if (ok) context.go('/');
+    context.go('/');
   }
 
   @override

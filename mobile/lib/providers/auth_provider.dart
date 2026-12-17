@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:splitup_mobile/core/api/api_client.dart';
-import 'package:splitup_mobile/core/storage/onboarding_storage.dart';
 import 'package:splitup_mobile/core/storage/token_storage.dart';
 import 'package:splitup_mobile/features/auth/data/auth_api.dart';
 import 'package:splitup_mobile/models/user.dart';
@@ -9,31 +8,27 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required AuthApi authApi,
     required TokenStorage tokenStorage,
-    required OnboardingStorage onboardingStorage,
   })  : _authApi = authApi,
-        _tokenStorage = tokenStorage,
-        _onboardingStorage = onboardingStorage;
+        _tokenStorage = tokenStorage;
 
   final AuthApi _authApi;
   final TokenStorage _tokenStorage;
-  final OnboardingStorage _onboardingStorage;
 
   User? user;
   bool isLoading = false;
   bool isInitialized = false;
-  bool pendingOnboarding = false;
   String? error;
+
+  /// Set only in-memory after a successful register in this session.
+  /// Never restored from disk — login must never land on onboarding.
+  bool showOnboarding = false;
 
   bool get isAuthenticated => user != null;
 
-  bool get needsOnboarding => isAuthenticated && pendingOnboarding;
+  bool get needsOnboarding => isAuthenticated && showOnboarding;
 
   Future<void> tryRestoreSession() async {
     try {
-      pendingOnboarding = await _onboardingStorage
-          .isPending()
-          .timeout(const Duration(seconds: 1), onTimeout: () => false);
-
       final token = await _tokenStorage
           .read()
           .timeout(const Duration(seconds: 1), onTimeout: () => null);
@@ -53,6 +48,7 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {
       user = null;
     } finally {
+      showOnboarding = false;
       isInitialized = true;
       notifyListeners();
     }
@@ -62,8 +58,7 @@ class AuthProvider extends ChangeNotifier {
     return _runAuth(() async {
       final result = await _authApi.login(email: email, password: password);
       await _applyAuthResult(result);
-      await _onboardingStorage.clearPending();
-      pendingOnboarding = false;
+      showOnboarding = false;
     });
   }
 
@@ -83,20 +78,19 @@ class AuthProvider extends ChangeNotifier {
         );
         await _applyAuthResult(loginResult);
       }
-      await _onboardingStorage.markPending();
-      pendingOnboarding = true;
+      showOnboarding = true;
     });
   }
 
   Future<void> completeOnboarding() async {
-    await _onboardingStorage.clearPending();
-    pendingOnboarding = false;
+    showOnboarding = false;
     notifyListeners();
   }
 
   Future<void> logout() async {
     await _tokenStorage.clear();
     user = null;
+    showOnboarding = false;
     error = null;
     notifyListeners();
   }

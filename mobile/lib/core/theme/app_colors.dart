@@ -53,4 +53,9 @@ abstract final class AppColors {
   static const navInactive = Color(0xFF94A3B8);
   static const navActive = indigo600;
   static const navActiveBg = indigo50;
+
+  // Shimmer (neutral — not brand-tinted)
+  static const shimmerBase = Color(0xFFE8EAF2);
+  static const shimmerHighlight = Color(0xFFF7F8FC);
+  static const shimmerBone = Color(0xFFFFFFFF);
 }
