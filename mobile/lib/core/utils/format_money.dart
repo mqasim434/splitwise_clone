@@ -1,10 +1,6 @@
+/// Matches web: always two decimal places (`$12.00`, `$12.50`).
 String formatMoney(num amount) {
-  final value = amount.toDouble();
-  final fixed = value.toStringAsFixed(2);
-  if (fixed.endsWith('.00')) {
-    return '\$${value.toStringAsFixed(0)}';
-  }
-  return '\$$fixed';
+  return '\$${amount.toDouble().toStringAsFixed(2)}';
 }
 
 String initialsOf(String name) {

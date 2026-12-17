@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/core/utils/form_validators.dart';
 import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
 import 'package:splitup_mobile/providers/friends_provider.dart';
 import 'package:splitup_mobile/providers/groups_provider.dart';
 import 'package:splitup_mobile/shared/widgets/gradient_button.dart';
 import 'package:splitup_mobile/shared/widgets/shimmer/shimmer.dart';
+import 'package:splitup_mobile/shared/widgets/splitup_logo.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -40,6 +42,17 @@ class _GroupsScreenState extends State<GroupsScreen> {
     );
   }
 
+  Future<void> _refresh() async {
+    await context.read<GroupsProvider>().fetchGroups();
+    if (!mounted) return;
+    final groups = context.read<GroupsProvider>();
+    if (groups.error != null && groups.groups.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(groups.error!)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -50,7 +63,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.indigo600,
-          onRefresh: () => context.read<GroupsProvider>().fetchGroups(),
+          onRefresh: _refresh,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -60,6 +73,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const SplitUpLogo.mark(height: 40),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,6 +304,7 @@ class _CreateGroupSheet extends StatefulWidget {
 
 class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   final _controller = TextEditingController();
+  String? _fieldError;
 
   @override
   void dispose() {
@@ -297,7 +313,11 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   }
 
   Future<void> _submit(GroupsProvider groups) async {
-    if (_controller.text.trim().isEmpty) return;
+    FocusScope.of(context).unfocus();
+    final error = validateRequired(_controller.text, label: 'Group name');
+    setState(() => _fieldError = error);
+    if (error != null) return;
+
     final ok = await groups.createGroup(_controller.text);
     if (ok && mounted) Navigator.pop(context, true);
   }
@@ -327,11 +347,17 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
               TextField(
                 controller: _controller,
                 autofocus: true,
+                textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
+                enabled: !g.creating,
+                decoration: InputDecoration(
                   labelText: 'Group name',
                   hintText: 'Trip to Gothenburg',
+                  errorText: _fieldError,
                 ),
+                onChanged: (_) {
+                  if (_fieldError != null) setState(() => _fieldError = null);
+                },
                 onSubmitted: (_) {
                   if (!g.creating) _submit(g);
                 },

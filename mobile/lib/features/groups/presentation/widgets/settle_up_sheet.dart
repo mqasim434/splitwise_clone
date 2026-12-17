@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/core/utils/form_validators.dart';
 import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/models/balance.dart';
 import 'package:splitup_mobile/providers/groups_provider.dart';
@@ -39,11 +40,13 @@ class _SettleUpSheetState extends State<SettleUpSheet> {
   }
 
   Future<void> _submit(GroupsProvider groups) async {
-    final amount = double.tryParse(_amountController.text.trim());
-    if (amount == null || amount < 0.01) {
-      setState(() => _localError = 'Enter an amount of at least \$0.01');
+    FocusScope.of(context).unfocus();
+    final error = validateMoneyAmount(_amountController.text);
+    if (error != null) {
+      setState(() => _localError = error);
       return;
     }
+    final amount = double.parse(_amountController.text.trim());
     setState(() => _localError = null);
     groups.clearBalancesError();
     final ok = await groups.createSettlement(
@@ -87,17 +90,23 @@ class _SettleUpSheetState extends State<SettleUpSheet> {
                   decimal: true,
                 ),
                 autofocus: true,
-                decoration: const InputDecoration(
+                textInputAction: TextInputAction.done,
+                enabled: !g.settling,
+                decoration: InputDecoration(
                   labelText: 'Amount',
                   prefixText: '\$ ',
+                  errorText: _localError,
                 ),
+                onChanged: (_) {
+                  if (_localError != null) setState(() => _localError = null);
+                },
+                onSubmitted: (_) {
+                  if (!g.settling) _submit(g);
+                },
               ),
-              if (_localError != null || g.balancesError != null) ...[
+              if (g.balancesError != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _localError ?? g.balancesError!,
-                  style: AppTextStyles.error,
-                ),
+                Text(g.balancesError!, style: AppTextStyles.error),
               ],
               const SizedBox(height: 20),
               GradientButton(

@@ -4,16 +4,16 @@ import 'app_colors.dart';
 
 /// Gradients mirrored from SplitUp web (`bg-linear-to-*`).
 abstract final class AppGradients {
-  /// Auth hero panel: `from-indigo-600 via-violet-600 via-60% to-purple-500`
+  /// Auth hero panel — matches SplitUp logo dark green
   static const authHero = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      AppColors.indigo600,
-      AppColors.violet600,
-      AppColors.purple500,
+      AppColors.brandDark,
+      Color(0xFF063528),
+      Color(0xFF0A4A36),
     ],
-    stops: [0.0, 0.6, 1.0],
+    stops: [0.0, 0.55, 1.0],
   );
 
   /// Icons / avatars: `from-indigo-500 to-violet-500` (to-br)

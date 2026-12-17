@@ -42,15 +42,21 @@ class _ActivityTabState extends State<ActivityTab> {
       return const _ActivitySkeleton();
     }
 
+    Future<void> refresh() =>
+        context.read<GroupsProvider>().loadActivity(widget.groupId);
+
     if (groups.activityError != null && groups.activity.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
+      return RefreshIndicator(
+        color: AppColors.indigo600,
+        onRefresh: refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
           children: [
+            const SizedBox(height: 48),
             Text(groups.activityError!, style: AppTextStyles.error),
             TextButton(
-              onPressed: () =>
-                  context.read<GroupsProvider>().loadActivity(widget.groupId),
+              onPressed: refresh,
               child: const Text('Retry'),
             ),
           ],
@@ -59,50 +65,55 @@ class _ActivityTabState extends State<ActivityTab> {
     }
 
     if (groups.activity.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(32),
-        children: [
-          const SizedBox(height: 40),
-          Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: AppRadii.lgAll,
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.indigo50,
-                    borderRadius: AppRadii.mdAll,
+      return RefreshIndicator(
+        color: AppColors.indigo600,
+        onRefresh: refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(32),
+          children: [
+            const SizedBox(height: 40),
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: AppRadii.lgAll,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.indigo50,
+                      borderRadius: AppRadii.mdAll,
+                    ),
+                    child: const Icon(
+                      Icons.timeline_rounded,
+                      color: AppColors.indigo600,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.timeline_rounded,
-                    color: AppColors.indigo600,
+                  const SizedBox(height: 12),
+                  Text('No activity yet', style: AppTextStyles.sectionTitle),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Expenses and settlements will show up here',
+                    style: AppTextStyles.muted,
+                    textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text('No activity yet', style: AppTextStyles.sectionTitle),
-                const SizedBox(height: 4),
-                Text(
-                  'Expenses and settlements will show up here',
-                  style: AppTextStyles.muted,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
 
     return RefreshIndicator(
       color: AppColors.indigo600,
-      onRefresh: () =>
-          context.read<GroupsProvider>().loadActivity(widget.groupId),
+      onRefresh: refresh,
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
         itemCount: groups.activity.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),

@@ -23,6 +23,12 @@ abstract final class AppColors {
   /// Links / emphasis `#6063F0`
   static const brandLink = Color(0xFF6063F0);
 
+  /// SplitUp logo background (dark forest green)
+  static const brandDark = Color(0xFF012117);
+
+  /// SplitUp logo mint accent
+  static const brandMint = Color(0xFF84E893);
+
   // Surfaces
   static const background = Color(0xFFF4F5FB);
   static const surface = Color(0xFFFFFFFF);

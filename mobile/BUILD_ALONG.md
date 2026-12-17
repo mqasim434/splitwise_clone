@@ -152,13 +152,13 @@ Two users, one expense → balances show debt → settle → “all settled” +
 **Goal:** make it demoable.
 
 ### Checklist
-1. [ ] Loading / empty / error states on every screen
-2. [ ] Pull-to-refresh on lists
-3. [ ] Money formatting (`$12.50`), consistent with web
-4. [ ] Keyboard / form validation
-5. [ ] Android + iOS (or at least one) smoke test on a device/emulator
-6. [ ] Short README in `mobile/`: how to run, API URL, screenshots optional
-7. [ ] Day 15 challenge post
+1. [x] Loading / empty / error states on every screen
+2. [x] Pull-to-refresh on lists
+3. [x] Money formatting (`$12.50`), consistent with web
+4. [x] Keyboard / form validation
+5. [ ] Android + iOS (or at least one) smoke test on a device/emulator — skipped
+6. [x] Short README in `mobile/`: how to run, API URL, screenshots optional
+7. [x] Day 15 challenge post
 
 ### Stretch (only if ahead)
 - Deep link into a group

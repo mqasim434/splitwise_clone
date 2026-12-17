@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/shared/widgets/splitup_logo.dart';
 
 class AuthHeroHeader extends StatelessWidget {
   const AuthHeroHeader({super.key});
@@ -10,7 +11,7 @@ class AuthHeroHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(28, top + 28, 28, 40),
+      padding: EdgeInsets.fromLTRB(28, top + 24, 28, 40),
       decoration: const BoxDecoration(
         gradient: AppGradients.authHero,
         borderRadius: AppRadii.authHeroBottom,
@@ -18,24 +19,7 @@ class AuthHeroHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.brandIcon,
-                  borderRadius: AppRadii.mdAll,
-                ),
-                child: const Icon(
-                  Icons.people,
-                  color: AppColors.textOnBrand,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text('SplitUp', style: AppTextStyles.brand),
-            ],
-          ),
+          const SplitUpLogo.mark(height: 44),
           const SizedBox(height: 28),
           Text(
             'Share expenses.\nStay Friends.',

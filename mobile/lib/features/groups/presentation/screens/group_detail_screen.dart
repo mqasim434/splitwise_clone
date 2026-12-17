@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/core/utils/form_validators.dart';
 import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/features/groups/presentation/widgets/activity_tab.dart';
 import 'package:splitup_mobile/features/groups/presentation/widgets/add_expense_sheet.dart';
@@ -283,6 +284,7 @@ class _ExpensesTab extends StatelessWidget {
       onRefresh: () =>
           context.read<GroupsProvider>().loadGroupDetail(groupId),
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [
           if (groups.currentExpenses.isEmpty)
@@ -384,6 +386,7 @@ class _AddMemberSheet extends StatefulWidget {
 
 class _AddMemberSheetState extends State<_AddMemberSheet> {
   final _controller = TextEditingController();
+  String? _fieldError;
 
   @override
   void dispose() {
@@ -392,8 +395,12 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
   }
 
   Future<void> _submit(GroupsProvider groups) async {
+    FocusScope.of(context).unfocus();
+    final error = validateEmail(_controller.text);
+    setState(() => _fieldError = error);
+    if (error != null) return;
+
     final email = _controller.text.trim().toLowerCase();
-    if (email.isEmpty) return;
     final ok = await groups.addMembers(widget.groupId, [email]);
     if (ok && mounted) Navigator.pop(context);
   }
@@ -424,11 +431,17 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                 controller: _controller,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
+                autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
+                enabled: !g.addingMember,
+                decoration: InputDecoration(
                   labelText: 'Email',
                   hintText: 'friend@example.com',
+                  errorText: _fieldError,
                 ),
+                onChanged: (_) {
+                  if (_fieldError != null) setState(() => _fieldError = null);
+                },
                 onSubmitted: (_) {
                   if (!g.addingMember) _submit(g);
                 },

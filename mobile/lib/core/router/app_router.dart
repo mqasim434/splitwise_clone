@@ -8,6 +8,7 @@ import 'package:splitup_mobile/features/groups/presentation/screens/group_detail
 import 'package:splitup_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:splitup_mobile/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
+import 'package:splitup_mobile/shared/widgets/splitup_logo.dart';
 
 GoRouter createAppRouter(AuthProvider auth) {
   return GoRouter(
@@ -85,9 +86,23 @@ class _BootSplash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.brandDark,
       body: Center(
-        child: CircularProgressIndicator(color: AppColors.indigo600),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SplitUpLogo.hero(height: 128),
+            SizedBox(height: 28),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: AppColors.brandMint,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

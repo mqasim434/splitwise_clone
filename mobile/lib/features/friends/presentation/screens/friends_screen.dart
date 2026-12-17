@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/core/utils/form_validators.dart';
 import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/providers/friends_provider.dart';
 import 'package:splitup_mobile/shared/widgets/gradient_button.dart';
 import 'package:splitup_mobile/shared/widgets/shimmer/shimmer.dart';
+import 'package:splitup_mobile/shared/widgets/splitup_logo.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -37,6 +39,17 @@ class _FriendsScreenState extends State<FriendsScreen> {
     );
   }
 
+  Future<void> _refresh() async {
+    await context.read<FriendsProvider>().fetchFriends();
+    if (!mounted) return;
+    final friends = context.read<FriendsProvider>();
+    if (friends.error != null && friends.friends.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friends.error!)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final friends = context.watch<FriendsProvider>();
@@ -46,7 +59,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.indigo600,
-          onRefresh: () => context.read<FriendsProvider>().fetchFriends(),
+          onRefresh: _refresh,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -55,6 +68,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
                   child: Row(
                     children: [
+                      const SplitUpLogo.mark(height: 40),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,6 +244,7 @@ class _AddFriendSheet extends StatefulWidget {
 
 class _AddFriendSheetState extends State<_AddFriendSheet> {
   final _controller = TextEditingController();
+  String? _fieldError;
 
   @override
   void dispose() {
@@ -237,8 +253,12 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
   }
 
   Future<void> _submit(FriendsProvider friends) async {
+    FocusScope.of(context).unfocus();
+    final error = validateEmail(_controller.text);
+    setState(() => _fieldError = error);
+    if (error != null) return;
+
     final email = _controller.text.trim().toLowerCase();
-    if (email.isEmpty) return;
     final ok = await friends.addFriend(email);
     if (ok && mounted) Navigator.pop(context);
   }
@@ -269,11 +289,17 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
                 controller: _controller,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
+                autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
+                enabled: !f.adding,
+                decoration: InputDecoration(
                   labelText: 'Email',
                   hintText: 'friend@example.com',
+                  errorText: _fieldError,
                 ),
+                onChanged: (_) {
+                  if (_fieldError != null) setState(() => _fieldError = null);
+                },
                 onSubmitted: (_) {
                   if (!f.adding) _submit(f);
                 },

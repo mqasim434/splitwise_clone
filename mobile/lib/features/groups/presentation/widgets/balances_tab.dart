@@ -59,15 +59,21 @@ class _BalancesTabState extends State<BalancesTab>
       return const _BalancesSkeleton();
     }
 
+    Future<void> refresh() =>
+        context.read<GroupsProvider>().loadBalances(widget.groupId);
+
     if (groups.balancesError != null && groups.balances.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
+      return RefreshIndicator(
+        color: AppColors.indigo600,
+        onRefresh: refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
           children: [
+            const SizedBox(height: 48),
             Text(groups.balancesError!, style: AppTextStyles.error),
             TextButton(
-              onPressed: () =>
-                  context.read<GroupsProvider>().loadBalances(widget.groupId),
+              onPressed: refresh,
               child: const Text('Retry'),
             ),
           ],
@@ -83,9 +89,9 @@ class _BalancesTabState extends State<BalancesTab>
 
     return RefreshIndicator(
       color: AppColors.indigo600,
-      onRefresh: () =>
-          context.read<GroupsProvider>().loadBalances(widget.groupId),
+      onRefresh: refresh,
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
         children: [
           Container(

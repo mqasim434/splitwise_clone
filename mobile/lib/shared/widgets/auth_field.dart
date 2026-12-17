@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
 
 class AuthField extends StatelessWidget {
@@ -13,6 +14,11 @@ class AuthField extends StatelessWidget {
     this.textInputAction,
     this.suffix,
     this.onSubmitted,
+    this.validator,
+    this.autofillHints,
+    this.enabled = true,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
   });
 
   final String label;
@@ -24,6 +30,11 @@ class AuthField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final Widget? suffix;
   final ValueChanged<String>? onSubmitted;
+  final FormFieldValidator<String>? validator;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +43,17 @@ class AuthField extends StatelessWidget {
       children: [
         Text(label, style: AppTextStyles.label),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
-          onSubmitted: onSubmitted,
+          onFieldSubmitted: onSubmitted,
+          validator: validator,
+          autofillHints: autofillHints,
+          enabled: enabled,
+          textCapitalization: textCapitalization,
+          inputFormatters: inputFormatters,
           style: AppTextStyles.bodySm,
           cursorColor: AppColors.indigo600,
           decoration: InputDecoration(

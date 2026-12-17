@@ -7,6 +7,7 @@ import 'package:splitup_mobile/core/theme/app_theme.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
 import 'package:splitup_mobile/providers/groups_provider.dart';
 import 'package:splitup_mobile/shared/widgets/gradient_button.dart';
+import 'package:splitup_mobile/shared/widgets/splitup_logo.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -21,6 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final AnimationController _floatController;
   int _index = 0;
   double _page = 0;
+  bool _finishing = false;
 
   static const _pages = [
     _OnboardingPageData(
@@ -66,13 +68,24 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _finish() async {
-    await context.read<AuthProvider>().completeOnboarding();
-    if (!mounted) return;
-    await context.read<GroupsProvider>().fetchGroups();
-    if (mounted) context.go('/');
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    try {
+      await context.read<AuthProvider>().completeOnboarding();
+      if (!mounted) return;
+      await context.read<GroupsProvider>().fetchGroups();
+      if (mounted) context.go('/');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _finishing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not finish onboarding. Try again.')),
+      );
+    }
   }
 
   void _next() {
+    if (_finishing) return;
     if (_index >= _pages.length - 1) {
       _finish();
       return;
@@ -115,24 +128,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   right: 12,
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.brandIcon,
-                          borderRadius: AppRadii.mdAll,
-                        ),
-                        child: const Icon(
-                          Icons.people_rounded,
-                          color: AppColors.textOnBrand,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text('SplitUp', style: AppTextStyles.brand),
+                      const SplitUpLogo.mark(height: 36),
                       const Spacer(),
                       if (!isLast)
                         TextButton(
-                          onPressed: _finish,
+                          onPressed: _finishing ? null : _finish,
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textOnBrand,
                           ),
@@ -286,8 +286,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       children: [
                         Expanded(
                           child: GradientButton(
-                            label: isLast ? 'Get started' : 'Continue',
-                            onPressed: _next,
+                            label: _finishing
+                                ? 'Starting...'
+                                : isLast
+                                    ? 'Get started'
+                                    : 'Continue',
+                            loading: _finishing && isLast,
+                            onPressed: _finishing ? null : _next,
                           ),
                         ),
                         if (!isLast) ...[
@@ -296,7 +301,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                             color: AppColors.indigo50,
                             borderRadius: AppRadii.mdAll,
                             child: InkWell(
-                              onTap: _next,
+                              onTap: _finishing ? null : _next,
                               borderRadius: AppRadii.mdAll,
                               child: const SizedBox(
                                 width: 52,

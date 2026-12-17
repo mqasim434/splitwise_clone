@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
+import 'package:splitup_mobile/core/utils/form_validators.dart';
+import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/models/expense.dart';
 import 'package:splitup_mobile/models/group.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
@@ -23,6 +25,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   SplitType _splitType = SplitType.equal;
   late Set<String> _selected;
   final Map<String, TextEditingController> _valueControllers = {};
+  String? _descriptionError;
+  String? _amountError;
 
   @override
   void initState() {
@@ -62,7 +66,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   }
 
   Future<void> _submit() async {
-    if (!_canSave) return;
+    FocusScope.of(context).unfocus();
+    final descriptionError =
+        validateRequired(_description.text, label: 'Description');
+    final amountError = validateMoneyAmount(_amount.text);
+    setState(() {
+      _descriptionError = descriptionError;
+      _amountError = amountError;
+    });
+    if (descriptionError != null || amountError != null || !_canSave) return;
+
     final groups = context.read<GroupsProvider>();
 
     final filled = _valueControllers.entries
@@ -152,23 +165,36 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _description,
-              decoration: const InputDecoration(
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
                 labelText: 'Description',
                 hintText: 'Dinner, groceries, Uber...',
+                errorText: _descriptionError,
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) {
+                setState(() {
+                  _descriptionError = null;
+                });
+              },
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _amount,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
                 labelText: 'Amount',
                 hintText: '0.00',
                 prefixText: '\$ ',
+                errorText: _amountError,
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) {
+                setState(() {
+                  _amountError = null;
+                });
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -273,7 +299,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               const SizedBox(height: 4),
               Text(
                 _splitType == SplitType.exact
-                    ? 'Remaining: \$${remaining.toStringAsFixed(2)}'
+                    ? 'Remaining: ${formatMoney(remaining)}'
                     : 'Remaining: ${remaining.toStringAsFixed(1)}%',
                 style: AppTextStyles.muted.copyWith(
                   color: remaining.abs() < 0.005
