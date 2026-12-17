@@ -75,8 +75,8 @@ export const calculatePercentageSplits = (
 
   const sharesSortedByRemainder = [...shares].sort((a,b) => b.remainder - a.remainder || a.index - b.index);
 
-  sharesSortedByRemainder.slice(0,missingCents).forEach((share)=>{
-    share.cents + 1;
+  sharesSortedByRemainder.slice(0, missingCents).forEach((share) => {
+    share.cents += 1;
   });
 
   const result = shares.map((share)=> ({user: share.user, amount: share.cents /100}));
