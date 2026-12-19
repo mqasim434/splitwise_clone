@@ -14,6 +14,8 @@ class GroupsProvider extends ChangeNotifier {
   List<Group> groups = [];
   Group? currentGroup;
   List<Expense> currentExpenses = [];
+  String? expensesNextCursor;
+  bool expensesHasMore = false;
   List<BalanceRow> balances = [];
   List<SimplifiedTransfer> simplified = [];
   List<ActivityItem> activity = [];
@@ -78,6 +80,8 @@ class GroupsProvider extends ChangeNotifier {
     loadingGroupId = groupId;
     currentGroup = null;
     currentExpenses = [];
+    expensesNextCursor = null;
+    expensesHasMore = false;
     balances = [];
     simplified = [];
     activity = [];
@@ -93,17 +97,24 @@ class GroupsProvider extends ChangeNotifier {
       ]);
       if (requestId != _detailRequestId) return;
       currentGroup = results[0] as Group;
-      currentExpenses = results[1] as List<Expense>;
+      final page = results[1] as ExpensesPage;
+      currentExpenses = page.items;
+      expensesNextCursor = page.nextCursor;
+      expensesHasMore = page.hasMore;
     } on ApiException catch (e) {
       if (requestId != _detailRequestId) return;
       error = e.message;
       currentGroup = null;
       currentExpenses = [];
+      expensesNextCursor = null;
+      expensesHasMore = false;
     } catch (_) {
       if (requestId != _detailRequestId) return;
       error = 'Failed to load group';
       currentGroup = null;
       currentExpenses = [];
+      expensesNextCursor = null;
+      expensesHasMore = false;
     } finally {
       if (requestId == _detailRequestId) {
         detailLoading = false;
@@ -267,6 +278,8 @@ class GroupsProvider extends ChangeNotifier {
     _activityRequestId++;
     currentGroup = null;
     currentExpenses = [];
+    expensesNextCursor = null;
+    expensesHasMore = false;
     balances = [];
     simplified = [];
     activity = [];

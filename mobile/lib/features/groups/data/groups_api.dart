@@ -4,6 +4,18 @@ import 'package:splitup_mobile/models/balance.dart';
 import 'package:splitup_mobile/models/expense.dart';
 import 'package:splitup_mobile/models/group.dart';
 
+class ExpensesPage {
+  const ExpensesPage({
+    required this.items,
+    required this.nextCursor,
+    required this.hasMore,
+  });
+
+  final List<Expense> items;
+  final String? nextCursor;
+  final bool hasMore;
+}
+
 class GroupsApi {
   GroupsApi(this._client);
 
@@ -48,14 +60,34 @@ class GroupsApi {
     return Group.fromJson(Map<String, dynamic>.from(group));
   }
 
-  Future<List<Expense>> fetchExpenses(String groupId) async {
-    final data = await _client.get('/groups/$groupId/expenses', auth: true);
-    final list = data['expenses'];
-    if (list is! List) return [];
-    return list
-        .whereType<Map>()
-        .map((e) => Expense.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+  Future<ExpensesPage> fetchExpenses(
+    String groupId, {
+    String? cursor,
+    int limit = 20,
+  }) async {
+    final params = <String, String>{'limit': '$limit'};
+    if (cursor != null && cursor.isNotEmpty) {
+      params['cursor'] = cursor;
+    }
+    final query = Uri(queryParameters: params).query;
+    final data = await _client.get(
+      '/groups/$groupId/expenses?$query',
+      auth: true,
+    );
+
+    final list = data['items'];
+    final items = list is List
+        ? list
+            .whereType<Map>()
+            .map((e) => Expense.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : <Expense>[];
+
+    return ExpensesPage(
+      items: items,
+      nextCursor: data['nextCursor'] as String?,
+      hasMore: data['hasMore'] == true,
+    );
   }
 
   Future<Expense> createExpense(ExpenseDraft draft) async {
@@ -81,11 +113,7 @@ class GroupsApi {
   }) async {
     await _client.post(
       '/settlement',
-      body: {
-        'group': groupId,
-        'to': toUserId,
-        'amount': amount,
-      },
+      body: {'group': groupId, 'to': toUserId, 'amount': amount},
       auth: true,
     );
   }

@@ -52,7 +52,10 @@ abstract final class AppTheme {
         fillColor: AppColors.inputFill,
         hintStyle: AppTextStyles.muted,
         labelStyle: AppTextStyles.label,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadii.mdAll,
           borderSide: const BorderSide(color: AppColors.borderStrong),

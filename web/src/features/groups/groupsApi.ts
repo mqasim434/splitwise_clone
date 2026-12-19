@@ -11,8 +11,26 @@ export const fetchGroupsRequest = () =>
 export const fetchGroupByIdRequest = (groupId: string) =>
   api.get<{ group: Group }>(`/groups/${groupId}`).then((r) => r.data.group);
 
-export const fetchGroupExpensesRequest = (groupId: string) =>
-  api.get<{ expenses: Expense[] }>(`/groups/${groupId}/expenses`).then((r) => r.data.expenses);
+export const fetchGroupExpensesRequest = (
+  groupId: string,
+  nextCursor: string | null = null,
+  limit = 5,
+) => {
+  const params = new URLSearchParams({ limit: String(limit) })
+  if (nextCursor) params.set("cursor", nextCursor)
+
+  return api
+    .get<{
+      items: Expense[]
+      nextCursor: string | null
+      hasMore: boolean
+    }>(`/groups/${groupId}/expenses?${params.toString()}`)
+    .then((r) => ({
+      items: r.data.items,
+      nextCursor: r.data.nextCursor,
+      hasMore: r.data.hasMore,
+    }))
+}
 
 export const addMembersRequest = (groupId: string, emails: string[]) =>
   api.post<{ group: Group }>(`/groups/${groupId}/members`, { emails }).then((r) => r.data.group)

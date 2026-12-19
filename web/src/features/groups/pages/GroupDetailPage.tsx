@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ChevronLeft, Plus, Receipt, Users, UserPlus } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { fetchGroupDetails, addMembers } from "../groupSlice";
+import { fetchGroupDetails, addMembers, fetchMoreGroupExpenses } from "../groupSlice";
 import AddExpenseModal from "../../expenses/components/addExpenseModal";
 import BalancesTab from "../components/BalancesTab";
 import ActivityTab from "../components/ActivityTab";
@@ -23,7 +23,8 @@ const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 const GroupDetailPage = () => {
     const { id } = useParams();
     const dispatch = useAppDispatch();
-    const { currentGroup, currentExpenses, detailStatus, error } = useAppSelector((s) => s.groups);
+    const { currentGroup, currentExpenses, detailStatus, error, expensesHasMore, expensesMoreStatus } =
+        useAppSelector((s) => s.groups);
     const [activeTab, setActiveTab] = useState<Tab>("expenses");
     const [isExpenseOpen, setIsExpenseOpen] = useState(false);
 
@@ -170,6 +171,22 @@ const GroupDetailPage = () => {
                                 ))}
                             </div>
                         ))}
+
+                    {activeTab === "expenses" && currentExpenses.length > 0 && expensesHasMore && (
+                        <div className="mt-4 flex flex-col items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => dispatch(fetchMoreGroupExpenses(currentGroup._id))}
+                                disabled={expensesMoreStatus === "loading"}
+                                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 disabled:opacity-50"
+                            >
+                                {expensesMoreStatus === "loading" ? "Loading..." : "Load more"}
+                            </button>
+                            {expensesMoreStatus === "failed" && error && (
+                                <p className="text-xs text-rose-500">{error}</p>
+                            )}
+                        </div>
+                    )}
 
                     {activeTab === "balances" && (
                         <BalancesTab groupId={currentGroup._id} />

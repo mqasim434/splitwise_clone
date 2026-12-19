@@ -79,7 +79,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       if (!mounted) return;
       setState(() => _finishing = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not finish onboarding. Try again.')),
+        const SnackBar(
+          content: Text('Could not finish onboarding. Try again.'),
+        ),
       );
     }
   }
@@ -116,9 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       gradient: AppGradients.authHero,
                     ),
                     child: CustomPaint(
-                      painter: _OrbitPainter(
-                        progress: _floatController,
-                      ),
+                      painter: _OrbitPainter(progress: _floatController),
                     ),
                   ),
                 ),
@@ -139,7 +139,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           child: Text(
                             'Skip',
                             style: AppTextStyles.bodySm.copyWith(
-                              color: AppColors.textOnBrand.withValues(alpha: 0.9),
+                              color: AppColors.textOnBrand.withValues(
+                                alpha: 0.9,
+                              ),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -270,7 +272,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         final active = i == _index;
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 240),
-                          margin: EdgeInsets.only(right: i == _pages.length - 1 ? 0 : 8),
+                          margin: EdgeInsets.only(
+                            right: i == _pages.length - 1 ? 0 : 8,
+                          ),
                           height: 8,
                           width: active ? 28 : 8,
                           decoration: BoxDecoration(
@@ -289,8 +293,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                             label: _finishing
                                 ? 'Starting...'
                                 : isLast
-                                    ? 'Get started'
-                                    : 'Continue',
+                                ? 'Get started'
+                                : 'Continue',
                             loading: _finishing && isLast,
                             onPressed: _finishing ? null : _next,
                           ),
@@ -590,17 +594,9 @@ class _SettleVisual extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _SettleRow(
-                  from: 'Alex',
-                  to: 'you',
-                  amount: '\$32',
-                ),
+                _SettleRow(from: 'Alex', to: 'you', amount: '\$32'),
                 const SizedBox(height: 12),
-                _SettleRow(
-                  from: 'Sam',
-                  to: 'Jordan',
-                  amount: '\$18',
-                ),
+                _SettleRow(from: 'Sam', to: 'Jordan', amount: '\$18'),
                 const SizedBox(height: 14),
                 Container(
                   width: double.infinity,
@@ -737,8 +733,14 @@ class _ExpenseRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.sectionTitle.copyWith(fontSize: 14)),
-                Text(subtitle, style: AppTextStyles.muted.copyWith(fontSize: 12)),
+                Text(
+                  title,
+                  style: AppTextStyles.sectionTitle.copyWith(fontSize: 14),
+                ),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.muted.copyWith(fontSize: 12),
+                ),
               ],
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:splitup_mobile/core/theme/app_theme.dart';
 import 'package:splitup_mobile/core/utils/form_validators.dart';
@@ -7,6 +8,7 @@ import 'package:splitup_mobile/core/utils/format_money.dart';
 import 'package:splitup_mobile/features/groups/presentation/widgets/activity_tab.dart';
 import 'package:splitup_mobile/features/groups/presentation/widgets/add_expense_sheet.dart';
 import 'package:splitup_mobile/features/groups/presentation/widgets/balances_tab.dart';
+import 'package:splitup_mobile/features/groups/presentation/widgets/expense_detail_sheet.dart';
 import 'package:splitup_mobile/providers/auth_provider.dart';
 import 'package:splitup_mobile/providers/groups_provider.dart';
 import 'package:splitup_mobile/shared/widgets/gradient_button.dart';
@@ -320,52 +322,77 @@ class _ExpensesTab extends StatelessWidget {
             )
           else
             ...groups.currentExpenses.map((expense) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
+              final when = expense.createdAt != null
+                  ? DateFormat('MMM d · h:mm a')
+                      .format(expense.createdAt!.toLocal())
+                  : null;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
                   color: AppColors.surface,
                   borderRadius: AppRadii.lgAll,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.indigo50,
-                        borderRadius: AppRadii.mdAll,
-                      ),
-                      child: const Icon(
-                        Icons.receipt_long_rounded,
-                        color: AppColors.indigo600,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  child: InkWell(
+                    borderRadius: AppRadii.lgAll,
+                    onTap: () => ExpenseDetailSheet.show(context, expense),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
                         children: [
-                          Text(
-                            expense.description,
-                            style: AppTextStyles.sectionTitle
-                                .copyWith(fontSize: 15),
+                          Container(
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColors.indigo50,
+                              borderRadius: AppRadii.mdAll,
+                            ),
+                            child: const Icon(
+                              Icons.receipt_long_rounded,
+                              color: AppColors.indigo600,
+                              size: 20,
+                            ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  expense.description,
+                                  style: AppTextStyles.sectionTitle
+                                      .copyWith(fontSize: 15),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Paid by ${expense.paidBy.name} · ${expense.splitType.name}',
+                                  style: AppTextStyles.muted
+                                      .copyWith(fontSize: 12),
+                                ),
+                                if (when != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    when,
+                                    style: AppTextStyles.muted
+                                        .copyWith(fontSize: 11),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                           Text(
-                            'Paid by ${expense.paidBy.name} · ${expense.splitType.name}',
-                            style: AppTextStyles.muted.copyWith(fontSize: 12),
+                            formatMoney(expense.amount),
+                            style: AppTextStyles.sectionTitle,
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textMuted,
+                            size: 20,
                           ),
                         ],
                       ),
                     ),
-                    Text(
-                      formatMoney(expense.amount),
-                      style: AppTextStyles.sectionTitle,
-                    ),
-                  ],
+                  ),
                 ),
               );
             }),

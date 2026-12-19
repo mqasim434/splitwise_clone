@@ -6,6 +6,7 @@ import { calculateEqualSplits, calculateExactSplits, calculatePercentageSplits }
 import { Expense } from "../models/expense.model";
 import mongoose from "mongoose";
 import { Group } from "../models/group.model";
+import { IExpense } from "../types/models.types";
 
 export const addExpenseController = async (req: AuthRequest, res: Response) => {
     try {
@@ -93,6 +94,13 @@ export const getGroupExpensesController = async (req: AuthRequest, res: Response
 
         const currentUserId = req.user.userId;
         const { id: groupId } = req.params;
+        const { cursor, limit } = req.query;
+
+        const parsedLimit = Number(Array.isArray(limit) ? limit[0] : limit);
+        const limitNumber =
+            Number.isFinite(parsedLimit) && parsedLimit > 0
+                ? Math.min(Math.floor(parsedLimit), 50)
+                : 20;
 
         if (!mongoose.isValidObjectId(groupId)) {
             return res.status(400).json({ message: "Invalid group id" });
@@ -115,12 +123,76 @@ export const getGroupExpensesController = async (req: AuthRequest, res: Response
             return res.status(403).json({ message: "Not a member of this group" });
         }
 
-        const expenses = await Expense.find({ group: groupId })
-            .sort({ createdAt: -1 })
-            .populate("paidBy", "name email")
-            .populate("splits.user", "name email");
+        let expenses: IExpense[] = [];
 
-        res.status(200).json({ message: "Expenses retrieved successfully", expenses });
+        let nextCursor: string | null = null;
+
+        if (cursor) {
+            try {
+              const decoded = Buffer.from(String(cursor), "base64url").toString("utf8");
+              const { createdAt, id } = JSON.parse(decoded) as {
+                createdAt: string;
+                id: string;
+              };
+          
+              if (!createdAt || !mongoose.isValidObjectId(id)) {
+                return res.status(400).json({ message: "Invalid cursor" });
+              }
+          
+              const createdAtDate = new Date(createdAt);
+              if (Number.isNaN(createdAtDate.getTime())) {
+                return res.status(400).json({ message: "Invalid cursor" });
+              }
+          
+              expenses = await Expense.find({
+                group: groupId,
+                $or: [
+                  { createdAt: { $lt: createdAtDate } },
+                  {
+                    createdAt: createdAtDate,
+                    _id: { $lt: new mongoose.Types.ObjectId(id) },
+                  },
+                ],
+              })
+                .sort({ createdAt: -1, _id: -1 })
+                .populate("paidBy", "name email")
+                .populate("splits.user", "name email")
+                .limit(limitNumber + 1);
+            } catch {
+              return res.status(400).json({ message: "Invalid cursor" });
+            }
+          } else {
+            expenses = await Expense.find({ group: groupId })
+                .sort({ createdAt: -1, _id: -1 })
+                .populate("paidBy", "name email")
+                .populate("splits.user", "name email")
+                .limit(limitNumber + 1);
+        }
+
+        const hasMore = expenses.length > limitNumber;
+
+        if (hasMore) {
+            expenses = expenses.slice(0, limitNumber);
+        }
+
+        if (hasMore && expenses.length > 0) {
+            const last = expenses.at(-1);
+            if (hasMore && last) {
+                nextCursor = Buffer.from(
+                    JSON.stringify({
+                        createdAt: last.createdAt,
+                        id: last._id.toString(),
+                    })
+                ).toString("base64url");
+            }
+        }
+
+        res.status(200).json({
+            message: "Expenses retrieved successfully",
+            items: expenses,
+            nextCursor,
+            hasMore,
+        });
 
     } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown Error";

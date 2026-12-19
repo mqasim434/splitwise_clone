@@ -21,6 +21,9 @@ type GroupsState = {
     createStatus: "idle" | "loading" | "failed"
     currentGroup: Group | null
     currentExpenses: Expense[]
+    expensesNextCursor: string | null
+    expensesHasMore: boolean
+    expensesMoreStatus: "idle" | "loading" | "failed"
     detailStatus: "idle" | "loading" | "failed"
     expenseStatus: "idle" | "loading" | "failed"
     addMemberStatus: "idle" | "loading" | "failed"
@@ -39,6 +42,9 @@ const initialState: GroupsState = {
     createStatus: "idle",
     currentGroup: null,
     currentExpenses: [],
+    expensesNextCursor: null,
+    expensesHasMore: false,
+    expensesMoreStatus: "idle",
     detailStatus: "idle",
     expenseStatus: "idle",
     addMemberStatus: "idle",
@@ -82,6 +88,28 @@ export const fetchGroupDetails = createAsyncThunk(`group/details`, async (id: st
         return rejectWithValue(errorMessage(error));
     }
 });
+
+export const fetchMoreGroupExpenses = createAsyncThunk(
+    "group/moreExpenses",
+    async (groupId: string, { getState, rejectWithValue }) => {
+        try {
+            const { expensesNextCursor, expensesHasMore } = (getState() as { groups: GroupsState }).groups
+            if (!expensesHasMore || !expensesNextCursor) {
+                return { items: [] as Expense[], nextCursor: expensesNextCursor, hasMore: false }
+            }
+            return await fetchGroupExpensesRequest(groupId, expensesNextCursor)
+        } catch (error) {
+            return rejectWithValue(errorMessage(error))
+        }
+    },
+    {
+        condition: (_, { getState }) => {
+            const { expensesHasMore, expensesNextCursor, expensesMoreStatus } =
+                (getState() as { groups: GroupsState }).groups
+            return expensesHasMore && Boolean(expensesNextCursor) && expensesMoreStatus !== "loading"
+        },
+    }
+)
 
 export const createExpense = createAsyncThunk(`groups/createExpense`, async (data: ExpenseInput, { rejectWithValue }) => {
     try {
@@ -173,6 +201,9 @@ export const groupsSlice = createSlice({
             state.error = null;
             state.currentGroup = null;
             state.currentExpenses = [];
+            state.expensesNextCursor = null;
+            state.expensesHasMore = false;
+            state.expensesMoreStatus = "idle";
             state.balances = [];
             state.simplified = [];
             state.balancesStatus = "idle";
@@ -183,8 +214,23 @@ export const groupsSlice = createSlice({
             state.detailStatus = "idle";
             state.error = null;
             state.currentGroup = action.payload.group;
-            state.currentExpenses = action.payload.expenses;
+            state.currentExpenses = action.payload.expenses.items;
+            state.expensesNextCursor = action.payload.expenses.nextCursor;
+            state.expensesHasMore = action.payload.expenses.hasMore;
         });
+        builder.addCase(fetchMoreGroupExpenses.pending, (state) => {
+            state.expensesMoreStatus = "loading"
+        })
+        builder.addCase(fetchMoreGroupExpenses.fulfilled, (state, action) => {
+            state.expensesMoreStatus = "idle"
+            state.currentExpenses.push(...action.payload.items)
+            state.expensesNextCursor = action.payload.nextCursor
+            state.expensesHasMore = action.payload.hasMore
+        })
+        builder.addCase(fetchMoreGroupExpenses.rejected, (state, action) => {
+            state.expensesMoreStatus = "failed"
+            state.error = (action.payload as string) ?? "Failed to load more expenses"
+        })
         builder.addCase(fetchGroupDetails.rejected, (state, action) => {
             state.detailStatus = "failed";
             state.error = (action.payload as string) ?? "Failed to fetch group details";

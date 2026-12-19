@@ -5,11 +5,9 @@ import 'package:splitup_mobile/features/auth/data/auth_api.dart';
 import 'package:splitup_mobile/models/user.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({
-    required AuthApi authApi,
-    required TokenStorage tokenStorage,
-  })  : _authApi = authApi,
-        _tokenStorage = tokenStorage;
+  AuthProvider({required AuthApi authApi, required TokenStorage tokenStorage})
+    : _authApi = authApi,
+      _tokenStorage = tokenStorage;
 
   final AuthApi _authApi;
   final TokenStorage _tokenStorage;
@@ -29,9 +27,10 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> tryRestoreSession() async {
     try {
-      final token = await _tokenStorage
-          .read()
-          .timeout(const Duration(seconds: 1), onTimeout: () => null);
+      final token = await _tokenStorage.read().timeout(
+        const Duration(seconds: 1),
+        onTimeout: () => null,
+      );
 
       if (token != null && token.isNotEmpty) {
         try {
