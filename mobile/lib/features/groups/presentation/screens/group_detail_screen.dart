@@ -396,6 +396,28 @@ class _ExpensesTab extends StatelessWidget {
                 ),
               );
             }),
+          if (groups.currentExpenses.isNotEmpty && groups.expensesHasMore) ...[
+            const SizedBox(height: 8),
+            GradientButton(
+              label: groups.expensesLoadingMore ? 'Loading...' : 'Load more',
+              loading: groups.expensesLoadingMore,
+              onPressed: groups.expensesLoadingMore
+                  ? null
+                  : () => context
+                      .read<GroupsProvider>()
+                      .loadMoreExpenses(groupId),
+            ),
+          ],
+          if (groups.currentExpenses.isNotEmpty &&
+              groups.error != null &&
+              !groups.expensesLoadingMore) ...[
+            const SizedBox(height: 8),
+            Text(
+              groups.error!,
+              style: AppTextStyles.error,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
       ),
     );

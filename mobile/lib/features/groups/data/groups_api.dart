@@ -63,7 +63,7 @@ class GroupsApi {
   Future<ExpensesPage> fetchExpenses(
     String groupId, {
     String? cursor,
-    int limit = 20,
+    int limit = 5,
   }) async {
     final params = <String, String>{'limit': '$limit'};
     if (cursor != null && cursor.isNotEmpty) {
@@ -78,9 +78,9 @@ class GroupsApi {
     final list = data['items'];
     final items = list is List
         ? list
-            .whereType<Map>()
-            .map((e) => Expense.fromJson(Map<String, dynamic>.from(e)))
-            .toList()
+              .whereType<Map>()
+              .map((e) => Expense.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
         : <Expense>[];
 
     return ExpensesPage(

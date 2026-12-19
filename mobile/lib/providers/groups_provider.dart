@@ -16,6 +16,7 @@ class GroupsProvider extends ChangeNotifier {
   List<Expense> currentExpenses = [];
   String? expensesNextCursor;
   bool expensesHasMore = false;
+  bool expensesLoadingMore = false;
   List<BalanceRow> balances = [];
   List<SimplifiedTransfer> simplified = [];
   List<ActivityItem> activity = [];
@@ -82,6 +83,7 @@ class GroupsProvider extends ChangeNotifier {
     currentExpenses = [];
     expensesNextCursor = null;
     expensesHasMore = false;
+    expensesLoadingMore = false;
     balances = [];
     simplified = [];
     activity = [];
@@ -108,6 +110,7 @@ class GroupsProvider extends ChangeNotifier {
       currentExpenses = [];
       expensesNextCursor = null;
       expensesHasMore = false;
+      expensesLoadingMore = false;
     } catch (_) {
       if (requestId != _detailRequestId) return;
       error = 'Failed to load group';
@@ -115,10 +118,45 @@ class GroupsProvider extends ChangeNotifier {
       currentExpenses = [];
       expensesNextCursor = null;
       expensesHasMore = false;
+      expensesLoadingMore = false;
     } finally {
       if (requestId == _detailRequestId) {
         detailLoading = false;
         loadingGroupId = null;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMoreExpenses(String groupId) async {
+    if (expensesLoadingMore || !expensesHasMore) return;
+    final cursor = expensesNextCursor;
+    if (cursor == null || cursor.isEmpty) return;
+    if (currentGroup?.id != groupId) return;
+
+    final requestId = _detailRequestId;
+    expensesLoadingMore = true;
+    error = null;
+    notifyListeners();
+    try {
+      final page = await _api.fetchExpenses(groupId, cursor: cursor);
+      if (requestId != _detailRequestId) return;
+      final existingIds = currentExpenses.map((e) => e.id).toSet();
+      currentExpenses = [
+        ...currentExpenses,
+        ...page.items.where((e) => !existingIds.contains(e.id)),
+      ];
+      expensesNextCursor = page.nextCursor;
+      expensesHasMore = page.hasMore;
+    } on ApiException catch (e) {
+      if (requestId != _detailRequestId) return;
+      error = e.message;
+    } catch (_) {
+      if (requestId != _detailRequestId) return;
+      error = 'Failed to load more expenses';
+    } finally {
+      if (requestId == _detailRequestId) {
+        expensesLoadingMore = false;
         notifyListeners();
       }
     }
@@ -280,6 +318,7 @@ class GroupsProvider extends ChangeNotifier {
     currentExpenses = [];
     expensesNextCursor = null;
     expensesHasMore = false;
+    expensesLoadingMore = false;
     balances = [];
     simplified = [];
     activity = [];
